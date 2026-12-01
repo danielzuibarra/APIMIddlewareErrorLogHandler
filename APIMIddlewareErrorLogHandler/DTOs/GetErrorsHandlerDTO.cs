@@ -1,5 +1,6 @@
 ﻿
 
+using APIMIddlewareErrorLogHandler.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace APIMIddlewareErrorLogHandler.DTOs
@@ -18,7 +19,7 @@ namespace APIMIddlewareErrorLogHandler.DTOs
             get { return _EndDate; }
             set { _EndDate = value ?? _EndDate; }
         }
-        public string? ErrorType { get; set; }
+        public LogType? LogType { get; set; }
         public int? IdErrorHandler { get; set; }
     }
 }

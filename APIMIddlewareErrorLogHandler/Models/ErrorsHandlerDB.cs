@@ -6,5 +6,6 @@ namespace APIMIddlewareErrorLogHandler.Models
     {
         public ErrorsHandlerDB(DbContextOptions options) : base(options) { }
         public DbSet<ErrorsHandler> ErrorsHandler { get; set; } = null!;
+        public DbSet<User> User { get; set; } = null!;
     }
 }

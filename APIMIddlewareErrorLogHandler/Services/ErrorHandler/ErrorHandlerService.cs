@@ -1,4 +1,5 @@
 ﻿using APIMIddlewareErrorLogHandler.DTOs;
+using APIMIddlewareErrorLogHandler.Helpers;
 using APIMIddlewareErrorLogHandler.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -34,7 +35,7 @@ namespace APIMIddlewareErrorLogHandler.Services.ErrorHandler
                 errorsHandler.ErrorDate = DateTime.Now;
                 errorsHandler.ErrorMessage = exception.GetBaseException().Message;
                 errorsHandler.ErrorData = GetData();
-                errorsHandler.ErrorType = exception.GetType().Name;
+                errorsHandler.LogType = exception.GetType().Name;
                 errorsHandler.RequestUrl = _httpRequestScopeDto.Url;
                 errorsHandler.RequestMethod = _httpRequestScopeDto.Method;
                 errorsHandler.Browser = _httpRequestScopeDto.Headers?[Microsoft.Net.Http.Headers.HeaderNames.UserAgent];
@@ -57,7 +58,7 @@ namespace APIMIddlewareErrorLogHandler.Services.ErrorHandler
                 var query = _context.ErrorsHandler
                     .Where(x => (getErrorsHandlers.StartDate == null || x.ErrorDate.Date >= getErrorsHandlers.StartDate.Value.Date)
                     && (getErrorsHandlers.EndDate == null || x.ErrorDate.Date <= getErrorsHandlers.EndDate.Value.Date)
-                    && (getErrorsHandlers.ErrorType == null || x.ErrorType.ToLower().Contains(getErrorsHandlers.ErrorType.ToLower()))
+                    && (getErrorsHandlers.LogType == null || x.LogType.ToLower().Contains(getErrorsHandlers.LogType.ToString().ToLower()))
                     && (getErrorsHandlers.IdErrorHandler == null || x.IdErrorHandler == getErrorsHandlers.IdErrorHandler)
                     )
                     .Select(
@@ -69,12 +70,11 @@ namespace APIMIddlewareErrorLogHandler.Services.ErrorHandler
                         x.ErrorDate,
                         x.ErrorMessage,
                         x.ErrorData,
-                        x.ErrorType,
+                        x.LogType,
                         x.RequestUrl,
                         x.RequestMethod,
                         x.Browser,
-                        x.Ip,
-                        x.Category
+                        x.Ip
                     });
                 var totalRecords = await query.CountAsync();
                 if (page > 0 && rowsPerPage > 0)
@@ -100,6 +100,14 @@ namespace APIMIddlewareErrorLogHandler.Services.ErrorHandler
             }
         }
 
+        /// <summary>
+        /// Builds a JSON payload from the current HTTP request scope, including custom headers, query parameters, body
+        /// content, form file metadata, and route values.
+        /// </summary>
+        /// <remarks>Excludes known default headers and omits route keys named "action" and
+        /// "controller".</remarks>
+        /// <returns>A JSON string representing the collected request data, or an error string containing exception details if
+        /// processing fails.</returns>
         private string GetData()
         {
             try
@@ -109,8 +117,8 @@ namespace APIMIddlewareErrorLogHandler.Services.ErrorHandler
 
                 if (!_httpRequestScopeDto.Headers.IsNullOrEmpty())
                 {
-                    var lDefaultHeaders = typeof(Microsoft.Net.Http.Headers.HeaderNames).GetFields(BindingFlags.Static | BindingFlags.Public).Select(p => p.GetValue(null).ToString()).ToList();
-                    lDefaultHeaders.AddRange(typeof(HeaderNames).GetFields(BindingFlags.Static | BindingFlags.Public).Select(p => p.GetValue(null).ToString()).ToList());
+                    var lDefaultHeaders = typeof(HeaderNames).GetFields(BindingFlags.Static | BindingFlags.Public).Select(p => p.GetValue(null).ToString()).ToList();
+                    lDefaultHeaders.AddRange(typeof(RquestHeaderNames).GetFields(BindingFlags.Static | BindingFlags.Public).Select(p => p.GetValue(null).ToString()).ToList());
                     var paramHeaders = _httpRequestScopeDto.Headers!.Where(h => !lDefaultHeaders.Contains(h.Key, StringComparer.InvariantCultureIgnoreCase));
 
                     if (paramHeaders.Any())
@@ -175,43 +183,16 @@ namespace APIMIddlewareErrorLogHandler.Services.ErrorHandler
                 errorsHandler.UserId = int.TryParse(_tokenScopeDto.UserId, out int userId) ? userId : null;
                 errorsHandler.ErrorDate = DateTime.Now;
                 errorsHandler.ErrorData = GetData();
-                errorsHandler.ErrorType = "Request";
+                errorsHandler.LogType = "Log";
                 errorsHandler.RequestUrl = _httpRequestScopeDto.Url;
                 errorsHandler.RequestMethod = _httpRequestScopeDto.Method;
                 errorsHandler.Browser = _httpRequestScopeDto.Headers?[Microsoft.Net.Http.Headers.HeaderNames.UserAgent];
-                errorsHandler.Category = "Log";
                 await _context.ErrorsHandler.AddAsync(errorsHandler);
                 await _context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.GetBaseException().Message);
-            }
-        }
-
-        public async Task<int> ErrorsHandlerSeed()
-        {
-            try
-            {
-                _context.ChangeTracker.Clear();
-                var errorsHandler = new ErrorsHandler();
-                errorsHandler.UserId = 12345;
-                errorsHandler.ErrorDate = DateTime.Now;
-                errorsHandler.ErrorMessage = "Error message seed";
-                errorsHandler.ErrorData = "Seed";
-                errorsHandler.ErrorType = "SeedException";
-                errorsHandler.RequestUrl = "www.Seed.com";
-                errorsHandler.RequestMethod = "Post";
-                errorsHandler.Browser = "Firefox";
-                errorsHandler.Category = "Log";
-                await _context.ErrorsHandler.AddAsync(errorsHandler);
-                await _context.SaveChangesAsync();
-                return errorsHandler.IdErrorHandler;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.GetBaseException().Message);
-                return 0;
             }
         }
     }
