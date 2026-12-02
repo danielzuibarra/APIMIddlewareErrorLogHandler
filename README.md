@@ -11,6 +11,19 @@ An ASP.NET Core REST API example that issues JWTs using Windows authentication, 
 - **Lightweight logging for smaller projects:** Provides local logging without requiring a separate service such as Application Insights.
 - **Room to grow:** The current in-memory storage is temporary and can be replaced with persistent storage as the project grows.
 
+## DEMO
+### 1. Windows authentication and JWT
+<img src="https://github.com/danielzuibarra/APIMIddlewareErrorLogHandler/blob/master/DEMO/01-windows-auth-jwt.gif" alt="01-windows-auth-jwt" width="480">
+The API authenticates the Windows user and issues a JWT for subsequent requests.
+
+### 2. Protected request and automatic logging
+<img src="https://github.com/danielzuibarra/APIMIddlewareErrorLogHandler/blob/master/DEMO/02-protected-request-log.gif" alt="02-protected-request-log" width="480">
+A protected request is made with the JWT, and the middleware automatically records its details.
+
+### 3. Exception response and Search by error ID
+<img src="https://github.com/danielzuibarra/APIMIddlewareErrorLogHandler/blob/master/DEMO/03-exception-response.gif" alt="03-exception-response" width="480">
+The API returns the mapped HTTP status and an error ID, which is then used to find the corresponding log entry.
+
 ## Technologies
 
 - C# and ASP.NET Core Web API on .NET 7.
