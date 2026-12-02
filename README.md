@@ -176,7 +176,7 @@ Use `$token` as the Bearer token in Swagger or your HTTP client. To request a sp
 
 - **Author:** [Daniel Zuñiga](https://danielzuibarra.com/)
 - **GitHub:** [@danielzuibarra](https://github.com/danielzuibarra)
-- **Email:** danielzuibarra@gmail.
+- **Email:** danielzuibarra@gmail.com
 - **LinkedIn:** [danielzuibarra](https://www.linkedin.com/in/danielzuibarra/)
 
 
